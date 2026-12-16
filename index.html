@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Management Briefing — Online Retail</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#090D16',
+            slatecard: '#111827',
+            sapphire: '#3B82F6',
+            emerald: '#10B981',
+            amber: '#F59E0B',
+            coral: '#F43F5E',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #05080F;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+      user-select: none;
+    }
+
+    /* 16:9 Widescreen Viewport Stage */
+    #stage {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      box-sizing: border-box;
+      background: radial-gradient(circle at 50% 0%, #111B33 0%, #05080F 75%);
+    }
+
+    #slide-frame {
+      width: min(97vw, calc(95vh * (16 / 9)));
+      height: min(95vh, calc(97vw * (9 / 16)));
+      background-color: #090D16;
+      border-radius: 1.5rem;
+      box-shadow:
+        0 30px 70px -15px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(148, 163, 184, 0.14),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle Animated Ambient Background Glows */
+    .ambient-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(95px);
+      pointer-events: none;
+      opacity: 0.22;
+      z-index: 0;
+      animation: floatOrb 14s ease-in-out infinite alternate;
+    }
+    .ambient-orb-1 {
+      width: 38%;
+      height: 45%;
+      top: -12%;
+      left: -6%;
+      background: radial-gradient(circle, #3B82F6 0%, transparent 70%);
+    }
+    .ambient-orb-2 {
+      width: 36%;
+      height: 44%;
+      bottom: -14%;
+      right: -6%;
+      background: radial-gradient(circle, #10B981 0%, transparent 70%);
+      animation-delay: -5s;
+    }
+    .ambient-orb-3 {
+      width: 28%;
+      height: 34%;
+      top: 35%;
+      right: 22%;
+      background: radial-gradient(circle, #F59E0B 0%, transparent 70%);
+      opacity: 0.11;
+      animation-delay: -9s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(24px, -18px) scale(1.08); }
+    }
+
+    /* Slide Container & Transitions */
+    .slide {
+      display: none;
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(1.1rem, 2.2vw, 2.15rem) clamp(1.5rem, 2.8vw, 2.75rem) clamp(3.5rem, 5.5vh, 4.25rem);
+      height: 100%;
+      box-sizing: border-box;
+      animation: slideReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Frosted Glassmorphism Cards */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.55) 0%, rgba(17, 24, 39, 0.68) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+      border-radius: 1.15rem;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(148, 163, 184, 0.3);
+      box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].exec-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(51, 65, 85, 0.8);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].exec-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 3px solid #090D16;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.75);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].exec-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Chart Container Safeguard */
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* Pill / Tab transitions */
+    .pill-btn {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="slide-frame">
+      <!-- Ambient Background Glows -->
+      <div class="ambient-orb ambient-orb-1"></div>
+      <div class="ambient-orb ambient-orb-2"></div>
+      <div class="ambient-orb ambient-orb-3"></div>
+
+      <!-- Top Luminous Progress Bar -->
+      <div class="w-full h-1 bg-slate-800/90 shrink-0 relative z-20">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-sapphire via-emerald to-amber transition-all duration-300 ease-out shadow-[0_0_12px_rgba(59,130,246,0.75)]" style="width: 16.66%;"></div>
+      </div>
+
+      <!-- =========================================================
+           SLIDE 1: EXECUTIVE PULSE & METRIC DEFINITION TOGGLE
+      ========================================================== -->
+      <section class="slide active" data-slide="1">
+        <!-- Header + Interactive Metric Definition Toggle -->
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sapphire/15 border border-sapphire/30 text-blue-300 text-xs font-semibold tracking-wide uppercase mb-2">
+              <span class="w-2 h-2 rounded-full bg-emerald animate-ping"></span>
+              01 · Executive Pulse · Dec 2010 – Dec 2011 (541,909 Lines)
+            </div>
+            <h1 id="s1-headline" class="font-display text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold text-white tracking-tight leading-tight">
+              <span class="text-emerald font-mono">£9.80M</span> Net Merchandise Revenue — Driven by Repeat VIPs &amp; Q4 Surge
+            </h1>
+          </div>
+
+          <!-- Interactive Toggle: Net Merchandise vs Raw Ledger -->
+          <div class="glass-card p-1.5 flex items-center gap-1 shrink-0 self-center">
+            <button id="toggle-net-btn" class="pill-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sapphire text-white shadow-[0_0_16px_rgba(59,130,246,0.45)]">
+              Net Merchandise
+            </button>
+            <button id="toggle-raw-btn" class="pill-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">
+              Raw Ledger £9.75M
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Animated Glass KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 my-auto py-1">
+          <!-- KPI 1 -->
+          <div class="glass-card p-5 lg:p-6 flex flex-col justify-between border-t-2 border-t-sapphire relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2">
+              <span id="kpi1-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">Gross Merchandise</span>
+              <span id="kpi1-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sapphire/15 text-blue-300 border border-sapphire/30">Excl. Fees</span>
+            </div>
+            <div id="kpi1-val" class="font-mono text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-white tracking-tight my-3">
+              £10.28M
+            </div>
+            <p id="kpi1-sub" class="text-xs sm:text-sm text-slate-300 leading-snug">
+              Carves out <span class="font-mono text-blue-300">DOT, POST, M, AMAZONFEE</span> non-SKU lines
+            </p>
+          </div>
+
+          <!-- KPI 2 -->
+          <div class="glass-card p-5 lg:p-6 flex flex-col justify-between border-t-2 border-t-emerald relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2">
+              <span id="kpi2-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">Net Merchandise</span>
+              <span id="kpi2-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald/15 text-emerald border border-emerald/30">Canonical KPI</span>
+            </div>
+            <div id="kpi2-val" class="font-mono text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-emerald tracking-tight my-3">
+              £9.80M
+            </div>
+            <p id="kpi2-sub" class="text-xs sm:text-sm text-slate-300 leading-snug">
+              After <span class="font-mono font-bold text-coral">-£478.8k</span> merchandise return drag (4.66%)
+            </p>
+          </div>
+
+          <!-- KPI 3 -->
+          <div class="glass-card p-5 lg:p-6 flex flex-col justify-between border-t-2 border-t-amber relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Repeat Buyer Rate</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber/15 text-amber border border-amber/30">4,335 Buyers</span>
+            </div>
+            <div class="font-mono text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-amber tracking-tight my-3">
+              65.6%
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-snug">
+              <span class="font-mono font-bold text-white">1,348</span> Champions drive <span class="font-mono font-bold text-amber">75.5%</span> of identified sales
+            </p>
+          </div>
+
+          <!-- KPI 4 -->
+          <div class="glass-card p-5 lg:p-6 flex flex-col justify-between border-t-2 border-t-coral relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Unidentified Rows</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-coral/15 text-rose-300 border border-coral/30">CRM Blind Spot</span>
+            </div>
+            <div class="font-mono text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-coral tracking-tight my-3">
+              24.9%
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-snug">
+              <span class="font-mono font-bold text-white">135,080</span> lines lack <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-rose-200">CustomerID</code>
+            </p>
+          </div>
+        </div>
+
+        <!-- Bottom Reconciliation Callout Strip -->
+        <div id="s1-banner" class="glass-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-sapphire">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-sapphire/20 text-blue-300 border border-sapphire/30 text-xs font-bold uppercase tracking-wider shrink-0">
+              Accounting Bridge
+            </span>
+            <p id="s1-banner-text" class="text-xs sm:text-sm text-slate-200">
+              <strong class="text-white">Why £9.80M vs £9.75M?</strong> Removing <span class="font-mono text-amber">£387.5k</span> in postage/fee codes (<span class="font-mono text-xs">DOT, POST, M, AMAZONFEE</span>) and <span class="font-mono text-coral">-£478.8k</span> merchandise returns isolates true product performance.
+            </p>
+          </div>
+          <span class="text-xs font-mono text-slate-400 hidden xl:inline">Click toggle above to inspect Raw Ledger</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 2: SEASONALITY & REVERSAL SPIKES (REGION FILTER)
+      ========================================================== -->
+      <section class="slide" data-slide="2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sapphire">02 · Seasonality &amp; Reversal Spikes</span>
+            <h2 class="font-display text-xl sm:text-2xl lg:text-[1.85rem] font-extrabold text-white tracking-tight">
+              Q4 Doubles Monthly Volume — Two Reversals Distort Jan &amp; Dec
+            </h2>
+          </div>
+
+          <!-- Interactive Region Filter Pill Bar -->
+          <div class="glass-card p-1.5 flex items-center gap-1 shrink-0" id="region-filter-bar">
+            <button data-region="all" class="region-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-sapphire text-white shadow-[0_0_14px_rgba(59,130,246,0.45)]">
+              All Markets
+            </button>
+            <button data-region="uk" class="region-pill px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">
+              UK Domestic
+            </button>
+            <button data-region="intl" class="region-pill px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">
+              International
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 my-2.5">
+          <!-- Left: Interactive Combo Chart -->
+          <div class="lg:col-span-8 glass-card p-4 lg:p-5 flex flex-col min-h-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span id="s2-chart-title" class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Monthly Merchandise Sales vs. Returns (£k) · All Markets
+              </span>
+              <div class="flex items-center gap-4 text-xs font-semibold">
+                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded-sm bg-sapphire inline-block"></span>Sales (£k)</span>
+                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded-sm bg-coral inline-block"></span>Returns (£k)</span>
+                <span class="flex items-center gap-1.5 text-amber"><span class="w-3 h-0.5 bg-amber inline-block"></span>Net Trend</span>
+              </div>
+            </div>
+            <div class="chart-box flex-1">
+              <canvas id="seasonalityChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Right: 3 Executive Callout Cards -->
+          <div class="lg:col-span-4 flex flex-col justify-between gap-3.5">
+            <!-- Card 1 -->
+            <div class="glass-card p-4 lg:p-5 border-l-4 border-l-emerald flex-1 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald">Q4 Peak Ramp</span>
+                <span id="s2-peak-badge" class="font-mono px-2 py-0.5 rounded-full text-xs font-bold bg-emerald/15 text-emerald">+101% vs Aug</span>
+              </div>
+              <div id="s2-peak-val" class="font-display text-lg lg:text-xl font-extrabold text-white mb-1">
+                Nov 2011: £1.46M Peak
+              </div>
+              <p id="s2-peak-desc" class="text-xs sm:text-sm text-slate-300 leading-snug">
+                Step-change begins in <strong class="text-white">September (£1.03M)</strong> and peaks in <strong class="text-white">November (£1.46M)</strong>; Dec ends on the 9th.
+              </p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="glass-card p-4 lg:p-5 border-l-4 border-l-coral flex-1 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-coral">Same-Day Reversals</span>
+                <span class="font-mono px-2 py-0.5 rounded-full text-xs font-bold bg-coral/15 text-rose-300">&lt;16 Mins</span>
+              </div>
+              <div class="font-display text-lg lg:text-xl font-extrabold text-white mb-1">
+                £245.7k Accounting Noise
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-snug">
+                UK bulk orders of <span class="font-mono text-white">£77.2k</span> (Jan 18) &amp; <span class="font-mono text-white">£168.5k</span> (Dec 9) were reversed within 16 mins—not product defects.
+              </p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="glass-card p-4 lg:p-5 border-l-4 border-l-amber flex-1 flex flex-col justify-center">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber">Export Stability</span>
+                <span class="font-mono px-2 py-0.5 rounded-full text-xs font-bold bg-amber/15 text-amber">Oct Peak £192.5k</span>
+              </div>
+              <div class="font-display text-lg lg:text-xl font-extrabold text-white mb-1">
+                Early Q4 Export Ordering
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-snug">
+                International buyers peak a month earlier in <strong class="text-white">October (£192.5k)</strong> to allow transit time, with ultra-low return spikes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 3: CUSTOMER SEGMENTS & WIN-BACK ROI SIMULATOR
+      ========================================================== -->
+      <section class="slide" data-slide="3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sapphire">03 · Customer Segments &amp; Retention</span>
+            <h2 class="font-display text-xl sm:text-2xl lg:text-[1.85rem] font-extrabold text-white tracking-tight">
+              31% of Buyers Drive 75.5% of Revenue — While £1.34M Sits At-Risk
+            </h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber/15 text-amber border border-amber/30">
+            4,335 Identified Buyers · £8.77M Net Segment Pool
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 my-2.5">
+          <!-- Left: RFM Horizontal Bar Chart -->
+          <div class="lg:col-span-7 glass-card p-4 lg:p-5 flex flex-col min-h-0">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">RFM Cohorts: Buyer Share vs. Revenue Share (%)</span>
+              <div class="flex items-center gap-4 text-xs font-semibold">
+                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded-sm bg-slate-500 inline-block"></span>% Buyers</span>
+                <span class="flex items-center gap-1.5 text-slate-300"><span class="w-3 h-3 rounded-sm bg-sapphire inline-block"></span>% Revenue</span>
+              </div>
+            </div>
+            <div class="chart-box flex-1">
+              <canvas id="rfmChart"></canvas>
+            </div>
+            <!-- Compact Tier Legend Bar -->
+            <div class="grid grid-cols-5 gap-2 pt-2.5 mt-2 border-t border-slate-700/60 text-center text-[11px]">
+              <div><span class="font-bold text-blue-300 block">Champions</span><span class="font-mono text-slate-400">1,348 · £6.62M</span></div>
+              <div><span class="font-bold text-amber block">At-Risk VIP</span><span class="font-mono text-slate-400">775 · £1.34M</span></div>
+              <div><span class="font-bold text-slate-300 block">Hibernating</span><span class="font-mono text-slate-400">1,377 · £444k</span></div>
+              <div><span class="font-bold text-emerald block">Loyal/Growth</span><span class="font-mono text-slate-400">461 · £277k</span></div>
+              <div><span class="font-bold text-sky-300 block">Recent/New</span><span class="font-mono text-slate-400">373 · £94k</span></div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive At-Risk Win-Back ROI Simulator -->
+          <div class="lg:col-span-5 glass-card p-5 lg:p-6 flex flex-col justify-between border-t-2 border-t-amber relative overflow-hidden">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber/20 text-amber border border-amber/30 uppercase tracking-wider">
+                  Interactive Win-Back Simulator
+                </span>
+                <span class="font-mono text-xs text-slate-400">Med. 96d Inactive</span>
+              </div>
+              <h3 class="font-display text-lg lg:text-xl font-extrabold text-white mb-1">
+                At-Risk High-Value Reactivation
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-snug">
+                Simulate reactivating a share of our <strong class="text-white font-mono">775</strong> lapsed high-value buyers at their historical median spend of <strong class="text-amber font-mono">£1,104</strong>.
+              </p>
+            </div>
+
+            <!-- Live Slider Control -->
+            <div class="my-3 p-4 rounded-xl bg-slate-900/80 border border-slate-700/70">
+              <div class="flex items-center justify-between mb-2">
+                <label for="winback-slider" class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  Target Reactivation Rate
+                </label>
+                <span id="winback-pct" class="font-mono text-xl font-extrabold text-amber">20%</span>
+              </div>
+              <input id="winback-slider" type="range" min="0" max="50" step="1" value="20" class="exec-slider" />
+              <div class="flex justify-between text-[11px] font-mono text-slate-500 mt-1.5">
+                <span>0%</span>
+                <span>15%</span>
+                <span>25%</span>
+                <span>35%</span>
+                <span>50%</span>
+              </div>
+            </div>
+
+            <!-- Live Calculated Output -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-700/60">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Buyers Won Back</span>
+                <span id="winback-buyers" class="font-mono text-2xl font-extrabold text-white mt-0.5 block">155</span>
+                <span class="text-[11px] text-slate-400">of 775 accounts</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald/15 border border-emerald/35">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald block">Recovered Revenue</span>
+                <span id="winback-rev" class="font-mono text-2xl font-extrabold text-emerald mt-0.5 block">£171.1k</span>
+                <span class="text-[11px] text-emerald/80">1-order baseline</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 4: PRODUCT WINNERS, RETURN TRAPS & BUNDLES (TABS)
+      ========================================================== -->
+      <section class="slide" data-slide="4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sapphire">04 · Merchandising &amp; Margin Protection</span>
+            <h2 class="font-display text-xl sm:text-2xl lg:text-[1.85rem] font-extrabold text-white tracking-tight">
+              Core Giftware Anchors Profit, While Select SKUs Leak Margin
+            </h2>
+          </div>
+
+          <!-- Interactive 3-Tab Switcher -->
+          <div class="glass-card p-1.5 flex items-center gap-1 shrink-0" id="sku-tab-bar">
+            <button data-tab="winners" class="sku-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sapphire text-white shadow-[0_0_14px_rgba(59,130,246,0.45)]">
+              Top Net SKUs
+            </button>
+            <button data-tab="traps" class="sku-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">
+              High-Return Traps
+            </button>
+            <button data-tab="bundles" class="sku-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white">
+              High-Lift Bundles
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Panels Container -->
+        <div class="flex-1 min-h-0 my-2.5 flex flex-col">
+          <!-- TAB A: Top Net SKUs -->
+          <div id="tab-winners" class="sku-panel grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0">
+            <div class="lg:col-span-8 glass-card p-4 lg:p-5 flex flex-col min-h-0">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Top 6 Merchandise SKUs by Net Revenue (£k)</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald/15 text-emerald border border-emerald/30">
+                  Healthy 0.4%–6.8% Return Rate
+                </span>
+              </div>
+              <div class="chart-box flex-1">
+                <canvas id="skuChart"></canvas>
+              </div>
+            </div>
+            <div class="lg:col-span-4 flex flex-col justify-between gap-3.5">
+              <div class="glass-card p-5 border-t-2 border-t-sapphire flex-1 flex flex-col justify-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-300 mb-1">80 / 20 SKU Rule</span>
+                <div class="font-mono text-3xl font-extrabold text-white mb-1">20.1% of SKUs</div>
+                <p class="text-xs sm:text-sm text-slate-300 leading-snug">
+                  Just <strong class="text-white font-mono">838</strong> of <span class="font-mono">4,161</span> active product lines generate <strong class="text-emerald font-mono">80%</strong> of positive merchandise sales.
+                </p>
+              </div>
+              <div class="glass-card p-5 border-t-2 border-t-amber flex-1 flex flex-col justify-center">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber mb-1">Price Dispersion Signal</span>
+                <div class="font-mono text-2xl font-extrabold text-white mb-1">£4.00 → £32.04</div>
+                <p class="text-xs sm:text-sm text-slate-300 leading-snug">
+                  Top SKU <strong class="text-white">Regency Cakestand 3 Tier</strong> spans wide unit pricing (median <span class="font-mono text-amber">£12.75</span>), reflecting wholesale tiering.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB B: High-Return Traps -->
+          <div id="tab-traps" class="sku-panel hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 flex-1 min-h-0">
+            <!-- Trap 1 -->
+            <div class="glass-card p-5 flex flex-col justify-between border-t-4 border-t-coral">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">SKU 84347</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-coral/20 text-rose-300">Critical</span>
+                </div>
+                <h3 class="font-display text-base lg:text-lg font-extrabold text-white leading-snug">
+                  Rotating Silver Angels T-Light Hldr
+                </h3>
+              </div>
+              <div class="my-3">
+                <div class="font-mono text-4xl font-extrabold text-coral">98.9%</div>
+                <span class="text-xs text-slate-400">Quantity Return Rate (200+ invoices)</span>
+              </div>
+              <p class="text-xs text-slate-300 border-t border-slate-700/70 pt-2.5">
+                Severe breakage or specification mismatch—halt reorder until QC audit completes.
+              </p>
+            </div>
+
+            <!-- Trap 2 -->
+            <div class="glass-card p-5 flex flex-col justify-between border-t-4 border-t-coral">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">SKU 23166</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-coral/20 text-rose-300">Bulk Reversal</span>
+                </div>
+                <h3 class="font-display text-base lg:text-lg font-extrabold text-white leading-snug">
+                  Medium Ceramic Top Storage Jar
+                </h3>
+              </div>
+              <div class="my-3">
+                <div class="font-mono text-4xl font-extrabold text-coral">95.5%</div>
+                <span class="text-xs text-slate-400">£81.7k Gross → £4.2k Net</span>
+              </div>
+              <p class="text-xs text-slate-300 border-t border-slate-700/70 pt-2.5">
+                Driven by a single <span class="font-mono text-white">74,215-unit</span> order reversed in 16 mins; requires order confirmation cap.
+              </p>
+            </div>
+
+            <!-- Trap 3 -->
+            <div class="glass-card p-5 flex flex-col justify-between border-t-4 border-t-amber">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">SKU 47566B</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber/20 text-amber">High Drag</span>
+                </div>
+                <h3 class="font-display text-base lg:text-lg font-extrabold text-white leading-snug">
+                  Tea Time Party Bunting
+                </h3>
+              </div>
+              <div class="my-3">
+                <div class="font-mono text-4xl font-extrabold text-amber">59.8%</div>
+                <span class="text-xs text-slate-400">vs. 1.5% on core Party Bunting</span>
+              </div>
+              <p class="text-xs text-slate-300 border-t border-slate-700/70 pt-2.5">
+                Variant underperforms sibling SKU <span class="font-mono text-white">47566</span> by 39x—review listing photos &amp; packaging.
+              </p>
+            </div>
+
+            <!-- Trap 4 -->
+            <div class="glass-card p-5 flex flex-col justify-between border-t-4 border-t-amber">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="font-mono text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">SKU 22920</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber/20 text-amber">Elevated</span>
+                </div>
+                <h3 class="font-display text-base lg:text-lg font-extrabold text-white leading-snug">
+                  Herb Marker Basil
+                </h3>
+              </div>
+              <div class="my-3">
+                <div class="font-mono text-4xl font-extrabold text-amber">44.6%</div>
+                <span class="text-xs text-slate-400">Ceramic fragile SKU</span>
+              </div>
+              <p class="text-xs text-slate-300 border-t border-slate-700/70 pt-2.5">
+                Transit damage risk on ceramic garden markers—audit protective inner carton spec.
+              </p>
+            </div>
+          </div>
+
+          <!-- TAB C: High-Lift Bundles -->
+          <div id="tab-bundles" class="sku-panel hidden grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-0">
+            <!-- Bundle 1 -->
+            <div class="glass-card p-5 flex items-center justify-between gap-4 border-l-4 border-l-emerald">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald/15 text-emerald border border-emerald/30">Tableware Trio</span>
+                <h3 class="font-display text-lg font-extrabold text-white mt-2">
+                  Green + Pink Regency Teacup &amp; Saucer
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                  Co-purchased in <strong class="text-white font-mono">338</strong> standard baskets—strongest affinity pair in catalog.
+                </p>
+              </div>
+              <div class="text-right shrink-0 bg-slate-900/80 px-4 py-3 rounded-xl border border-emerald/30">
+                <div class="font-mono text-2xl lg:text-3xl font-extrabold text-emerald">24.1x</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Basket Lift</div>
+              </div>
+            </div>
+
+            <!-- Bundle 2 -->
+            <div class="glass-card p-5 flex items-center justify-between gap-4 border-l-4 border-l-emerald">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald/15 text-emerald border border-emerald/30">High Volume Set</span>
+                <h3 class="font-display text-lg font-extrabold text-white mt-2">
+                  Green + Roses Regency Teacup &amp; Saucer
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                  Co-purchased in <strong class="text-white font-mono">398</strong> baskets—ideal 3-piece collector bundle with Pink variant.
+                </p>
+              </div>
+              <div class="text-right shrink-0 bg-slate-900/80 px-4 py-3 rounded-xl border border-emerald/30">
+                <div class="font-mono text-2xl lg:text-3xl font-extrabold text-emerald">19.8x</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Basket Lift</div>
+              </div>
+            </div>
+
+            <!-- Bundle 3 -->
+            <div class="glass-card p-5 flex items-center justify-between gap-4 border-l-4 border-l-sapphire">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sapphire/20 text-blue-300 border border-sapphire/30">Retro Gifting</span>
+                <h3 class="font-display text-lg font-extrabold text-white mt-2">
+                  Alarm Clock Bakelike Green + Red
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                  Co-purchased in <strong class="text-white font-mono">356</strong> baskets—trade buyers stock multi-color countertop displays.
+                </p>
+              </div>
+              <div class="text-right shrink-0 bg-slate-900/80 px-4 py-3 rounded-xl border border-sapphire/30">
+                <div class="font-mono text-2xl lg:text-3xl font-extrabold text-blue-300">16.1x</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Basket Lift</div>
+              </div>
+            </div>
+
+            <!-- Bundle 4 -->
+            <div class="glass-card p-5 flex items-center justify-between gap-4 border-l-4 border-l-amber">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber/20 text-amber border border-amber/30">Top Frequency</span>
+                <h3 class="font-display text-lg font-extrabold text-white mt-2">
+                  Jumbo Bag Pink Polkadot + Red Retrospot
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                  Highest raw co-occurrence at <strong class="text-white font-mono">425</strong> orders—anchor item for checkout cross-sell.
+                </p>
+              </div>
+              <div class="text-right shrink-0 bg-slate-900/80 px-4 py-3 rounded-xl border border-amber/30">
+                <div class="font-mono text-2xl lg:text-3xl font-extrabold text-amber">7.6x</div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Basket Lift</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 5: DOMESTIC CORE VS HIGH-TICKET EXPORT HUBS
+      ========================================================== -->
+      <section class="slide" data-slide="5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sapphire">05 · Geographic Mix &amp; Channel Cadence</span>
+            <h2 class="font-display text-xl sm:text-2xl lg:text-[1.85rem] font-extrabold text-white tracking-tight">
+              Export Baskets Are 2x–6x Larger Than UK Orders
+            </h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald/15 text-emerald border border-emerald/30">
+            38 Countries · £10.28M Gross Merchandise
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1 min-h-0 my-2.5">
+          <!-- Left: UK vs Export Doughnut + B2B Cadence Card -->
+          <div class="lg:col-span-5 flex flex-col justify-between gap-3.5 min-h-0">
+            <div class="glass-card p-4 lg:p-5 flex-1 flex flex-col justify-between min-h-0">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">UK vs. International Share</span>
+                <span class="font-mono text-xs text-blue-300">85.1% / 14.9%</span>
+              </div>
+              <div class="chart-box my-1" style="max-height: 155px;">
+                <canvas id="geoChart"></canvas>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-700/60 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-900/70">
+                  <span class="text-slate-400 block font-semibold">United Kingdom</span>
+                  <span class="font-mono text-base font-extrabold text-white">£8.75M</span>
+                  <span class="text-[11px] font-mono text-slate-400 block">£489 avg · 17,901 ord</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-emerald/10 border border-emerald/25">
+                  <span class="text-emerald block font-semibold">International (37)</span>
+                  <span class="font-mono text-base font-extrabold text-white">£1.53M</span>
+                  <span class="text-[11px] font-mono text-emerald/90 block">High-ticket wholesale</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- B2B Daytime Rhythm Insight Card -->
+            <div class="glass-card p-4 border-l-4 border-l-sapphire">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-300">B2B Ordering Rhythm</span>
+                <span class="font-mono text-xs font-bold text-amber">0 Sat Orders</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-snug">
+                Orders peak <strong class="text-white">10:00–15:00</strong> on weekdays (<strong class="text-white">Thursday</strong> #1), confirming commercial trade buyers ordering during office hours.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Top 5 Export Wholesale Markets Leaderboard -->
+          <div class="lg:col-span-7 glass-card p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Top 5 Export Markets (Revenue &amp; Avg. Invoice vs. £489 UK)</span>
+              <span class="text-xs font-mono text-emerald">Wholesale Multipliers</span>
+            </div>
+
+            <div class="space-y-3 my-auto">
+              <!-- 1. Netherlands -->
+              <div class="p-3 rounded-xl bg-slate-900/65 border border-slate-700/60">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                  <span class="font-bold text-white">1. Netherlands <span class="font-mono text-xs text-slate-400 font-normal">(9 buyers)</span></span>
+                  <div class="flex items-center gap-2 font-mono">
+                    <span class="font-extrabold text-white">£283.9k</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald/20 text-emerald text-xs font-bold">£3,053 avg (6.2x)</span>
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald to-teal-300 rounded-full" style="width: 100%;"></div>
+                </div>
+              </div>
+
+              <!-- 2. EIRE -->
+              <div class="p-3 rounded-xl bg-slate-900/65 border border-slate-700/60">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                  <span class="font-bold text-white">2. EIRE (Ireland) <span class="font-mono text-xs text-slate-400 font-normal">(3 core buyers)</span></span>
+                  <div class="flex items-center gap-2 font-mono">
+                    <span class="font-extrabold text-white">£276.4k</span>
+                    <span class="px-2 py-0.5 rounded bg-sapphire/25 text-blue-300 text-xs font-bold">£973 avg (2.0x)</span>
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-sapphire to-sky-400 rounded-full" style="width: 97%;"></div>
+                </div>
+              </div>
+
+              <!-- 3. Germany -->
+              <div class="p-3 rounded-xl bg-slate-900/65 border border-slate-700/60">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                  <span class="font-bold text-white">3. Germany <span class="font-mono text-xs text-slate-400 font-normal">(443 orders)</span></span>
+                  <div class="flex items-center gap-2 font-mono">
+                    <span class="font-extrabold text-white">£205.6k</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-semibold">£464 avg (0.9x)</span>
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-sapphire/80 rounded-full" style="width: 72%;"></div>
+                </div>
+              </div>
+
+              <!-- 4. France -->
+              <div class="p-3 rounded-xl bg-slate-900/65 border border-slate-700/60">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                  <span class="font-bold text-white">4. France <span class="font-mono text-xs text-slate-400 font-normal">(383 orders)</span></span>
+                  <div class="flex items-center gap-2 font-mono">
+                    <span class="font-extrabold text-white">£184.8k</span>
+                    <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-semibold">£482 avg (1.0x)</span>
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-sapphire/70 rounded-full" style="width: 65%;"></div>
+                </div>
+              </div>
+
+              <!-- 5. Australia -->
+              <div class="p-3 rounded-xl bg-slate-900/65 border border-slate-700/60">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                  <span class="font-bold text-white">5. Australia <span class="font-mono text-xs text-slate-400 font-normal">(9 buyers)</span></span>
+                  <div class="flex items-center gap-2 font-mono">
+                    <span class="font-extrabold text-white">£138.2k</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald/20 text-emerald text-xs font-bold">£2,467 avg (5.0x)</span>
+                  </div>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald to-teal-300 rounded-full" style="width: 49%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SLIDE 6: MANAGEMENT ACTION PLAN (INTERACTIVE SIGN-OFF)
+      ========================================================== -->
+      <section class="slide" data-slide="6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sapphire">06 · Management Action Plan (Next 30 Days)</span>
+            <h2 class="font-display text-xl sm:text-2xl lg:text-[1.85rem] font-extrabold text-white tracking-tight">
+              Three Executive Decisions for Sign-Off Today
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <span id="approval-counter" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
+              0 / 3 Approved
+            </span>
+            <span class="text-xs text-slate-400 hidden sm:inline">Click cards to sign off</span>
+          </div>
+        </div>
+
+        <!-- 3 Interactive Decision Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 flex-1 min-h-0 my-3">
+          <!-- Decision 1 -->
+          <div role="button" tabindex="0" class="decision-card glass-card p-5 lg:p-6 flex flex-col justify-between border-t-4 border-t-amber cursor-pointer group" data-approved="false">
+            <div>
+              <div class="flex items-center justify-between mb-3.5">
+                <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber/20 text-amber border border-amber/30">PILLAR 01 · CRM</span>
+                <span class="status-badge px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition-all">
+                  Pending Sign-Off
+                </span>
+              </div>
+              <h3 class="font-display text-lg lg:text-xl font-extrabold text-white mb-2 group-hover:text-amber transition-colors">
+                Win Back £1.34M At-Risk Pool
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Launch targeted account outreach to the <strong class="text-white font-mono">775</strong> lapsed high-value buyers (median <span class="font-mono text-amber">96 days</span> inactive) before crossing the 120-day churn threshold.
+              </p>
+            </div>
+            <div class="pt-3.5 mt-4 border-t border-slate-700/70 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-400">Owner: <strong class="text-slate-200">Head of Sales</strong></span>
+              <span class="font-mono text-sm font-extrabold text-amber">£171k–£428k Upside</span>
+            </div>
+          </div>
+
+          <!-- Decision 2 -->
+          <div role="button" tabindex="0" class="decision-card glass-card p-5 lg:p-6 flex flex-col justify-between border-t-4 border-t-coral cursor-pointer group" data-approved="false">
+            <div>
+              <div class="flex items-center justify-between mb-3.5">
+                <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-coral/20 text-rose-300 border border-coral/30">PILLAR 02 · OPS</span>
+                <span class="status-badge px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition-all">
+                  Pending Sign-Off
+                </span>
+              </div>
+              <h3 class="font-display text-lg lg:text-xl font-extrabold text-white mb-2 group-hover:text-rose-300 transition-colors">
+                Audit Return Traps &amp; Bulk Guardrails
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Pause/audit <strong class="text-white font-mono">98.9%</strong> return SKU <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-rose-200">84347</code> &amp; <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-rose-200">47566B</code>, and add a confirmation guardrail for orders <strong class="text-white font-mono">&gt;10,000 units</strong> to prevent £245k reversals.
+              </p>
+            </div>
+            <div class="pt-3.5 mt-4 border-t border-slate-700/70 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-400">Owner: <strong class="text-slate-200">Ops &amp; Finance</strong></span>
+              <span class="font-mono text-sm font-extrabold text-coral">Protect £479k Drag</span>
+            </div>
+          </div>
+
+          <!-- Decision 3 -->
+          <div role="button" tabindex="0" class="decision-card glass-card p-5 lg:p-6 flex flex-col justify-between border-t-4 border-t-emerald cursor-pointer group" data-approved="false">
+            <div>
+              <div class="flex items-center justify-between mb-3.5">
+                <span class="font-mono text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald/20 text-emerald border border-emerald/30">PILLAR 03 · GROWTH</span>
+                <span class="status-badge px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition-all">
+                  Pending Sign-Off
+                </span>
+              </div>
+              <h3 class="font-display text-lg lg:text-xl font-extrabold text-white mb-2 group-hover:text-emerald transition-colors">
+                Close 24.9% ID Gap &amp; Launch Bundles
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Enforce <code class="text-xs bg-slate-800 px-1.5 py-0.5 rounded text-emerald">CustomerID</code> capture on high-ticket guest/batch orders (<strong class="text-white font-mono">135k</strong> lines) and deploy Q1 bundles for <strong class="text-white">Regency Teacups (24.1x)</strong> &amp; <strong class="text-white">Jumbo Bags (7.6x)</strong>.
+              </p>
+            </div>
+            <div class="pt-3.5 mt-4 border-t border-slate-700/70 flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-400">Owner: <strong class="text-slate-200">Merchandising</strong></span>
+              <span class="font-mono text-sm font-extrabold text-emerald">100% CRM Visibility</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Strip -->
+        <div class="glass-card px-5 py-2.5 flex items-center justify-between text-xs text-slate-300">
+          <span>Next Weekly Review: Track At-Risk outreach conversion &amp; clean SKU return baseline.</span>
+          <span class="font-mono font-bold text-blue-300 hidden sm:inline">Press N for Presenter Notes &amp; Timer</span>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SPEAKER NOTES & LIVE 7-MINUTE PRESENTER TIMER DRAWER
+      ========================================================== -->
+      <div id="presenter-drawer" class="hidden absolute bottom-14 left-5 right-5 bg-slate-950/95 backdrop-blur-xl text-white rounded-2xl p-4 sm:p-5 shadow-2xl border border-slate-700/80 z-30">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 mb-3 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-sapphire text-white text-xs font-bold uppercase tracking-wider">Speaker Notes</span>
+            <span id="slide-pacing-tag" class="font-mono text-xs text-amber font-semibold">Slide 1 · ~1:00 (1:00 / 7:00)</span>
+          </div>
+          <!-- Live 7-Min Countdown Timer -->
+          <div class="flex items-center gap-2 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700">
+            <span class="text-xs text-slate-400 font-semibold">7-Min Pacing:</span>
+            <span id="timer-display" class="font-mono text-sm font-extrabold text-emerald">07:00</span>
+            <button id="timer-toggle" class="px-2.5 py-0.5 rounded-md bg-emerald text-slate-950 text-xs font-extrabold hover:opacity-90 transition">Start</button>
+            <button id="timer-reset" class="px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700 transition">Reset</button>
+          </div>
+        </div>
+        <p id="speaker-note-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <!-- =========================================================
+           FLOATING GLASS BOTTOM NAVIGATION BAR
+      ========================================================== -->
+      <footer class="absolute bottom-2.5 left-4 right-4 h-11 rounded-2xl bg-slate-900/80 backdrop-blur-xl border border-slate-700/60 px-4 flex items-center justify-between z-20 shadow-lg">
+        <!-- Left: Notes + Fullscreen -->
+        <div class="flex items-center gap-2">
+          <button id="toggle-notes-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/70 transition" title="Speaker Notes & 7-Min Timer (N)">
+            <svg class="w-3.5 h-3.5 text-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span class="hidden sm:inline">Notes &amp; Timer</span>
+            <span id="mini-timer-badge" class="font-mono text-[11px] font-bold text-emerald">07:00</span>
+          </button>
+
+          <button id="fullscreen-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/70 transition" title="Toggle Fullscreen (F)">
+            <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+            </svg>
+            <span class="hidden md:inline">Fullscreen</span>
+          </button>
+        </div>
+
+        <!-- Center: Interactive Slide Pills -->
+        <div id="slide-dots" class="flex items-center gap-1.5"></div>
+
+        <!-- Right: Prev / Counter / Next -->
+        <div class="flex items-center gap-2">
+          <button id="prev-btn" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/70 disabled:opacity-30 transition" aria-label="Previous Slide">
+            ← Prev
+          </button>
+          <span id="slide-counter" class="font-mono text-xs font-extrabold text-white min-w-[3.2rem] text-center">1 / 6</span>
+          <button id="next-btn" class="px-3 py-1 rounded-lg text-xs font-bold bg-sapphire text-white hover:bg-blue-500 disabled:opacity-30 transition shadow-[0_0_12px_rgba(59,130,246,0.4)]" aria-label="Next Slide">
+            Next →
+          </button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. SLIDE STATE & PRESENTER NOTES
+    // =========================================================
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 1;
+    const charts = {};
+
+    const speakerNotes = [
+      {
+        pacing: "Slide 1 · ~1:00 (Elapsed 1:00 / 7:00)",
+        text: "Open with our canonical top-line: £9.80M in Net Merchandise Revenue across 541,909 transaction lines. Use the top-right toggle if Finance asks how this reconciles to the £9.75M raw ledger—we isolate £10.28M gross merchandise by removing £387.5k in postage/fee codes (DOT, POST, M, AMAZONFEE), then deduct £478.8k in merchandise returns."
+      },
+      {
+        pacing: "Slide 2 · ~1:15 (Elapsed 2:15 / 7:00)",
+        text: "Demand doubles in Q4, jumping +101% from £726k in August to £1.46M in November. Filter between UK Domestic and International using the top pills: notice UK drives the Jan (£77.2k) and Dec (£168.5k) return spikes—both single bulk orders reversed within 16 minutes—while International peaks a month earlier in October (£192.5k)."
+      },
+      {
+        pacing: "Slide 3 · ~1:15 (Elapsed 3:30 / 7:00)",
+        text: "31.1% of identified buyers (1,348 Champions) generate 75.5% (£6.62M) of identified revenue. Right behind them sit 775 At-Risk High-Value accounts worth £1.34M who haven't ordered in ~96 days. Drag the live slider with management—even a conservative 20% reactivation recovers £171.1k on a single reorder."
+      },
+      {
+        pacing: "Slide 4 · ~1:15 (Elapsed 4:45 / 7:00)",
+        text: "Switch across the three merchandising tabs: Core giftware anchors net sales with low returns (0.4%–6.8%), while High-Return Traps like Rotating Silver Angels (98.9% returned) and Tea Time Bunting (59.8%) need immediate QC/listing fixes. On offense, Regency Teacups (24.1x lift) and Jumbo Bags (7.6x lift) are ready-made bundles."
+      },
+      {
+        pacing: "Slide 5 · ~1:00 (Elapsed 5:45 / 7:00)",
+        text: "While the UK represents 85.1% (£8.75M) at £489 per order, export markets operate at wholesale scale—Netherlands averages £3,053 per invoice (6.2x UK) and Australia £2,467 (5.0x UK). Combined with our 10:00–15:00 weekday peak and zero Saturday orders, dedicated export B2B account coverage is a clear growth lever."
+      },
+      {
+        pacing: "Slide 6 · ~1:15 (Elapsed 7:00 / 7:00)",
+        text: "Close by clicking each of the three action cards as management signs off: (1) Sales launches win-back outreach to the 775 At-Risk VIPs; (2) Ops/Finance audits SKU 84347 and adds a >10,000-unit confirmation guardrail; (3) Merchandising enforces CustomerID capture on guest/batch orders and activates Teacup & Jumbo Bag bundles."
+      }
+    ];
+
+    // =========================================================
+    // 2. SLIDE 1 INTERACTIVE TOGGLE: NET MERCHANDISE VS RAW LEDGER
+    // =========================================================
+    const toggleNetBtn = document.getElementById('toggle-net-btn');
+    const toggleRawBtn = document.getElementById('toggle-raw-btn');
+
+    function setSlide1Mode(mode) {
+      const headline = document.getElementById('s1-headline');
+      const kpi1Label = document.getElementById('kpi1-label');
+      const kpi1Badge = document.getElementById('kpi1-badge');
+      const kpi1Val = document.getElementById('kpi1-val');
+      const kpi1Sub = document.getElementById('kpi1-sub');
+      const kpi2Label = document.getElementById('kpi2-label');
+      const kpi2Badge = document.getElementById('kpi2-badge');
+      const kpi2Val = document.getElementById('kpi2-val');
+      const kpi2Sub = document.getElementById('kpi2-sub');
+      const bannerText = document.getElementById('s1-banner-text');
+
+      if (mode === 'net') {
+        toggleNetBtn.className = 'pill-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sapphire text-white shadow-[0_0_16px_rgba(59,130,246,0.45)]';
+        toggleRawBtn.className = 'pill-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+
+        headline.innerHTML = `<span class="text-emerald font-mono">£9.80M</span> Net Merchandise Revenue — Driven by Repeat VIPs &amp; Q4 Surge`;
+        kpi1Label.textContent = 'Gross Merchandise';
+        kpi1Badge.textContent = 'Excl. Fees';
+        kpi1Val.textContent = '£10.28M';
+        kpi1Sub.innerHTML = `Carves out <span class="font-mono text-blue-300">DOT, POST, M, AMAZONFEE</span> non-SKU lines`;
+
+        kpi2Label.textContent = 'Net Merchandise';
+        kpi2Badge.textContent = 'Canonical KPI';
+        kpi2Val.textContent = '£9.80M';
+        kpi2Val.className = 'font-mono text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-emerald tracking-tight my-3';
+        kpi2Sub.innerHTML = `After <span class="font-mono font-bold text-coral">-£478.8k</span> merchandise return drag (4.66%)`;
+
+        bannerText.innerHTML = `<strong class="text-white">Why £9.80M vs £9.75M?</strong> Removing <span class="font-mono text-amber">£387.5k</span> in postage/fee codes (<span class="font-mono text-xs">DOT, POST, M, AMAZONFEE</span>) and <span class="font-mono text-coral">-£478.8k</span> merchandise returns isolates true product performance.`;
+      } else {
+        toggleRawBtn.className = 'pill-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber text-slate-950 shadow-[0_0_16px_rgba(245,158,11,0.45)]';
+        toggleNetBtn.className = 'pill-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+
+        headline.innerHTML = `<span class="text-amber font-mono">£9.75M</span> Raw Ledger Total — Unadjusted Across All 541,909 Rows`;
+        kpi1Label.textContent = 'All Positive Lines';
+        kpi1Badge.textContent = 'Incl. Fees';
+        kpi1Val.textContent = '£10.67M';
+        kpi1Sub.innerHTML = `Includes <span class="font-mono text-amber">£387.5k</span> postage, manual &amp; Amazon fee lines`;
+
+        kpi2Label.textContent = 'Raw Ledger Net';
+        kpi2Badge.textContent = 'Unfiltered';
+        kpi2Val.textContent = '£9.75M';
+        kpi2Val.className = 'font-mono text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-amber tracking-tight my-3';
+        kpi2Sub.innerHTML = `Includes <span class="font-mono font-bold text-coral">-£896.8k</span> total negative lines &amp; <span class="font-mono">5,268</span> dupes`;
+
+        bannerText.innerHTML = `<strong class="text-amber">Raw Ledger Warning:</strong> Unfiltered totals mix physical goods with <span class="font-mono text-white">DOT</span> (£206k), <span class="font-mono text-white">POST</span> (£78k), <span class="font-mono text-white">Manual</span> (£78k), and <span class="font-mono text-coral">AMAZONFEE</span> reversals.`;
+      }
+    }
+
+    toggleNetBtn.addEventListener('click', () => setSlide1Mode('net'));
+    toggleRawBtn.addEventListener('click', () => setSlide1Mode('raw'));
+
+    // =========================================================
+    // 3. SLIDE 2 REGION DATA & CHART
+    // =========================================================
+    const regionDatasets = {
+      all: {
+        label: 'All Markets',
+        sales: [778.6, 672.2, 509.2, 692.0, 516.7, 741.7, 739.4, 689.9, 726.0, 1031.4, 1107.4, 1458.9, 615.7],
+        returns: [17.6, 91.6, 8.4, 10.7, 33.3, 8.9, 13.8, 11.4, 22.9, 17.0, 44.0, 25.0, 174.1],
+        peakBadge: '+101% vs Aug',
+        peakVal: 'Nov 2011: £1.46M Peak',
+        peakDesc: 'Step-change begins in <strong class="text-white">September (£1.03M)</strong> and peaks in <strong class="text-white">November (£1.46M)</strong>; Dec ends on the 9th.'
+      },
+      uk: {
+        label: 'UK Domestic (85.1%)',
+        sales: [707.5, 547.2, 419.1, 573.1, 466.3, 619.6, 606.4, 578.3, 580.2, 878.4, 914.9, 1286.5, 572.3],
+        returns: [14.4, 90.1, 5.0, 9.7, 30.5, 8.6, 11.9, 10.6, 17.3, 15.9, 36.9, 22.0, 173.0],
+        peakBadge: '+122% vs Aug',
+        peakVal: 'Nov UK Peak: £1.29M',
+        peakDesc: 'UK domestic drives the Q4 surge (<strong class="text-white">£580k</strong> Aug → <strong class="text-white">£1.29M</strong> Nov) and contains both massive same-day reversals.'
+      },
+      intl: {
+        label: 'International Export (14.9%)',
+        sales: [71.1, 125.0, 90.1, 118.9, 50.4, 122.1, 133.0, 111.6, 145.9, 153.0, 192.5, 172.4, 43.4],
+        returns: [3.2, 1.4, 3.3, 1.0, 2.8, 0.4, 1.9, 0.8, 5.7, 1.1, 7.1, 3.0, 1.2],
+        peakBadge: 'Oct Peak £192.5k',
+        peakVal: 'Oct Export Peak: £192.5k',
+        peakDesc: 'Export wholesale orders peak a month earlier in <strong class="text-white">October (£192.5k)</strong> ahead of holiday shipping, with minimal returns.'
+      }
+    };
+
+    document.querySelectorAll('.region-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const reg = btn.getAttribute('data-region');
+        const info = regionDatasets[reg];
+
+        document.querySelectorAll('.region-pill').forEach(b => {
+          b.className = 'region-pill px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+        });
+        btn.className = 'region-pill px-3 py-1.5 rounded-lg text-xs font-bold bg-sapphire text-white shadow-[0_0_14px_rgba(59,130,246,0.45)]';
+
+        document.getElementById('s2-chart-title').textContent = `Monthly Merchandise Sales vs. Returns (£k) · ${info.label}`;
+        document.getElementById('s2-peak-badge').textContent = info.peakBadge;
+        document.getElementById('s2-peak-val').textContent = info.peakVal;
+        document.getElementById('s2-peak-desc').innerHTML = info.peakDesc;
+
+        if (charts[2]) {
+          const netSeries = info.sales.map((s, i) => +(s - info.returns[i]).toFixed(1));
+          charts[2].data.datasets[0].data = info.sales;
+          charts[2].data.datasets[1].data = info.returns;
+          charts[2].data.datasets[2].data = netSeries;
+          charts[2].update();
+        }
+      });
+    });
+
+    // =========================================================
+    // 4. SLIDE 3 WIN-BACK ROI SIMULATOR
+    // =========================================================
+    const winbackSlider = document.getElementById('winback-slider');
+    const winbackPct = document.getElementById('winback-pct');
+    const winbackBuyers = document.getElementById('winback-buyers');
+    const winbackRev = document.getElementById('winback-rev');
+
+    function updateWinbackSimulator() {
+      const pct = Number(winbackSlider.value);
+      const totalAtRisk = 775;
+      const medianSpend = 1104.07;
+      const reactivated = Math.round((pct / 100) * totalAtRisk);
+      const recovered = (reactivated * medianSpend) / 1000;
+
+      winbackPct.textContent = `${pct}%`;
+      winbackBuyers.textContent = reactivated.toLocaleString();
+      winbackRev.textContent = `£${recovered.toFixed(1)}k`;
+    }
+
+    winbackSlider.addEventListener('input', updateWinbackSimulator);
+
+    // =========================================================
+    // 5. SLIDE 4 MERCHANDISING TAB SWITCHER
+    // =========================================================
+    document.querySelectorAll('.sku-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        const target = tabBtn.getAttribute('data-tab');
+
+        document.querySelectorAll('.sku-tab').forEach(b => {
+          b.className = 'sku-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white';
+        });
+        tabBtn.className = 'sku-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-sapphire text-white shadow-[0_0_14px_rgba(59,130,246,0.45)]';
+
+        document.querySelectorAll('.sku-panel').forEach(panel => {
+          panel.classList.add('hidden');
+          panel.classList.remove('grid');
+        });
+
+        const activePanel = document.getElementById(`tab-${target}`);
+        activePanel.classList.remove('hidden');
+        activePanel.classList.add('grid');
+
+        if (target === 'winners' && charts[4]) {
+          charts[4].resize();
+        }
+      });
+    });
+
+    // =========================================================
+    // 6. SLIDE 6 INTERACTIVE DECISION SIGN-OFF CARDS
+    // =========================================================
+    const decisionCards = document.querySelectorAll('.decision-card');
+    const approvalCounter = document.getElementById('approval-counter');
+
+    function toggleDecisionCard(card) {
+      const isApproved = card.getAttribute('data-approved') === 'true';
+      const nextState = !isApproved;
+      card.setAttribute('data-approved', String(nextState));
+
+      const badge = card.querySelector('.status-badge');
+      if (nextState) {
+        card.style.borderColor = 'rgba(16, 185, 129, 0.55)';
+        card.style.background = 'linear-gradient(145deg, rgba(16, 185, 129, 0.14) 0%, rgba(17, 24, 39, 0.8) 100%)';
+        badge.textContent = '✓ Approved & Assigned';
+        badge.className = 'status-badge px-2.5 py-1 rounded-full text-xs font-bold bg-emerald text-slate-950 shadow-[0_0_12px_rgba(16,185,129,0.5)] transition-all';
+      } else {
+        card.style.borderColor = '';
+        card.style.background = '';
+        badge.textContent = 'Pending Sign-Off';
+        badge.className = 'status-badge px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700 transition-all';
+      }
+
+      const approvedCount = Array.from(decisionCards).filter(c => c.getAttribute('data-approved') === 'true').length;
+      approvalCounter.textContent = `${approvedCount} / 3 Approved`;
+      if (approvedCount === 3) {
+        approvalCounter.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald/20 text-emerald border border-emerald/40';
+      } else {
+        approvalCounter.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700';
+      }
+    }
+
+    decisionCards.forEach(card => {
+      card.addEventListener('click', () => toggleDecisionCard(card));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleDecisionCard(card);
+        }
+      });
+    });
+
+    // =========================================================
+    // 7. CHART.JS INITIALIZATION (DARK OBSIDIAN THEME)
+    // =========================================================
+    Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+    Chart.defaults.color = '#94A3B8';
+
+    function initChartForSlide(slideNum) {
+      if (charts[slideNum]) return;
+
+      if (slideNum === 2) {
+        const ctx = document.getElementById('seasonalityChart');
+        if (!ctx) return;
+        const base = regionDatasets.all;
+        const netSeries = base.sales.map((s, i) => +(s - base.returns[i]).toFixed(1));
+
+        charts[2] = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['10-12', '11-01', '11-02', '11-03', '11-04', '11-05', '11-06', '11-07', '11-08', '11-09', '11-10', '11-11', '11-12*'],
+            datasets: [
+              {
+                label: 'Sales (£k)',
+                data: base.sales,
+                backgroundColor: 'rgba(59, 130, 246, 0.85)',
+                hoverBackgroundColor: '#3B82F6',
+                borderRadius: 5,
+                barPercentage: 0.72,
+                order: 2
+              },
+              {
+                label: 'Returns (£k)',
+                data: base.returns,
+                backgroundColor: 'rgba(244, 63, 94, 0.9)',
+                hoverBackgroundColor: '#F43F5E',
+                borderRadius: 5,
+                barPercentage: 0.72,
+                order: 3
+              },
+              {
+                type: 'line',
+                label: 'Net Trend (£k)',
+                data: netSeries,
+                borderColor: '#F59E0B',
+                backgroundColor: '#F59E0B',
+                borderWidth: 2.5,
+                pointRadius: 3.5,
+                pointHoverRadius: 5,
+                tension: 0.3,
+                order: 1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0F172A',
+                borderColor: 'rgba(148,163,184,0.25)',
+                borderWidth: 1,
+                padding: 10,
+                titleFont: { family: "'JetBrains Mono', monospace", weight: '700' },
+                bodyFont: { family: "'JetBrains Mono', monospace" },
+                callbacks: {
+                  label: (c) => `${c.dataset.label}: £${c.parsed.y.toLocaleString()}k`
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: "'JetBrains Mono', monospace", size: 11 }, color: '#CBD5E1' }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                ticks: {
+                  font: { family: "'JetBrains Mono', monospace", size: 11 },
+                  callback: (v) => '£' + v + 'k'
+                }
+              }
+            }
+          }
+        });
+      }
+
+      if (slideNum === 3) {
+        const ctx = document.getElementById('rfmChart');
+        if (!ctx) return;
+        charts[3] = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Champions / VIPs', 'At-Risk High-Value', 'Hibernating / Low', 'Loyal / Growth', 'Recent / New'],
+            datasets: [
+              {
+                label: '% of Buyers',
+                data: [31.1, 17.9, 31.8, 10.6, 8.6],
+                backgroundColor: 'rgba(148, 163, 184, 0.55)',
+                borderRadius: 5,
+                barPercentage: 0.72
+              },
+              {
+                label: '% of Revenue',
+                data: [75.5, 15.2, 5.1, 3.2, 1.1],
+                backgroundColor: ['#3B82F6', '#F59E0B', '#64748B', '#10B981', '#38BDF8'],
+                borderRadius: 5,
+                barPercentage: 0.72
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0F172A',
+                borderColor: 'rgba(148,163,184,0.25)',
+                borderWidth: 1,
+                padding: 10,
+                bodyFont: { family: "'JetBrains Mono', monospace" },
+                callbacks: {
+                  label: (c) => `${c.dataset.label}: ${c.parsed.x}%`
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                max: 85,
+                grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                ticks: { font: { family: "'JetBrains Mono', monospace", size: 11 }, callback: (v) => v + '%' }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { font: { weight: '700', size: 11.5 }, color: '#F1F5F9' }
+              }
+            }
+          }
+        });
+      }
+
+      if (slideNum === 4) {
+        const ctx = document.getElementById('skuChart');
+        if (!ctx) return;
+        const retRates = ['6.2%', '1.5%', '6.8%', '2.3%', '0.4%', '2.3%'];
+        charts[4] = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: [
+              'Regency Cakestand 3 Tier',
+              'Party Bunting',
+              'White Hanging Heart T-Light',
+              'Jumbo Bag Red Retrospot',
+              'Rabbit Night Light',
+              "Paper Chain Kit 50's Xmas"
+            ],
+            datasets: [
+              {
+                label: 'Net Revenue (£k)',
+                data: [164.8, 98.3, 97.9, 92.4, 66.8, 63.8],
+                backgroundColor: ['#3B82F6', '#10B981', '#3B82F6', '#10B981', '#10B981', '#10B981'],
+                borderRadius: 6,
+                barPercentage: 0.65
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#0F172A',
+                borderColor: 'rgba(148,163,184,0.25)',
+                borderWidth: 1,
+                padding: 10,
+                bodyFont: { family: "'JetBrains Mono', monospace" },
+                callbacks: {
+                  label: (c) => `Net: £${c.parsed.x}k · Return Rate: ${retRates[c.dataIndex]}`
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                max: 185,
+                grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                ticks: { font: { family: "'JetBrains Mono', monospace", size: 11 }, callback: (v) => '£' + v + 'k' }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { font: { weight: '600', size: 11 }, color: '#F1F5F9' }
+              }
+            }
+          }
+        });
+      }
+
+      if (slideNum === 5) {
+        const ctx = document.getElementById('geoChart');
+        if (!ctx) return;
+        charts[5] = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['United Kingdom (£8.75M)', 'International Export (£1.53M)'],
+            datasets: [
+              {
+                data: [85.1, 14.9],
+                backgroundColor: ['#3B82F6', '#10B981'],
+                borderWidth: 3,
+                borderColor: '#111827',
+                hoverOffset: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 11, padding: 10, color: '#CBD5E1', font: { weight: '600', size: 11 } }
+              },
+              tooltip: {
+                backgroundColor: '#0F172A',
+                bodyFont: { family: "'JetBrains Mono', monospace" },
+                callbacks: {
+                  label: (c) => `${c.label}: ${c.parsed}%`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================
+    // 8. NAVIGATION, FULLSCREEN & 7-MIN PRESENTER TIMER
+    // =========================================================
+    const dotsContainer = document.getElementById('slide-dots');
+    for (let i = 1; i <= totalSlides; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'h-2 rounded-full transition-all duration-200 bg-slate-600 w-2';
+      dot.setAttribute('aria-label', `Go to slide ${i}`);
+      dot.addEventListener('click', () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    }
+
+    function goToSlide(n) {
+      if (n < 1 || n > totalSlides) return;
+      currentSlide = n;
+
+      slides.forEach((s, idx) => {
+        s.classList.toggle('active', idx + 1 === currentSlide);
+      });
+
+      document.getElementById('slide-counter').textContent = `${currentSlide} / ${totalSlides}`;
+      document.getElementById('progress-bar').style.width = `${(currentSlide / totalSlides) * 100}%`;
+
+      document.getElementById('prev-btn').disabled = currentSlide === 1;
+      document.getElementById('next-btn').disabled = currentSlide === totalSlides;
+
+      Array.from(dotsContainer.children).forEach((dot, idx) => {
+        if (idx + 1 === currentSlide) {
+          dot.className = 'h-2 rounded-full transition-all duration-200 bg-sapphire w-6 shadow-[0_0_8px_rgba(59,130,246,0.8)]';
+        } else {
+          dot.className = 'h-2 rounded-full transition-all duration-200 bg-slate-600 hover:bg-slate-400 w-2';
+        }
+      });
+
+      const note = speakerNotes[currentSlide - 1];
+      document.getElementById('slide-pacing-tag').textContent = note.pacing;
+      document.getElementById('speaker-note-text').textContent = note.text;
+
+      initChartForSlide(currentSlide);
+    }
+
+    document.getElementById('prev-btn').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('next-btn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    // Fullscreen toggle
+    document.getElementById('fullscreen-btn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.target && e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        goToSlide(currentSlide + 1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToSlide(currentSlide - 1);
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleDrawer();
+      } else if (e.key.toLowerCase() === 'f') {
+        document.getElementById('fullscreen-btn').click();
+      }
+    });
+
+    // Speaker Notes Drawer & 7-Minute Countdown Timer
+    const drawer = document.getElementById('presenter-drawer');
+    function toggleDrawer() {
+      drawer.classList.toggle('hidden');
+    }
+    document.getElementById('toggle-notes-btn').addEventListener('click', toggleDrawer);
+
+    let remainingSeconds = 7 * 60;
+    let timerInterval = null;
+    const timerDisplay = document.getElementById('timer-display');
+    const miniTimerBadge = document.getElementById('mini-timer-badge');
+    const timerToggleBtn = document.getElementById('timer-toggle');
+    const timerResetBtn = document.getElementById('timer-reset');
+
+    function formatTime(sec) {
+      const abs = Math.abs(sec);
+      const m = String(Math.floor(abs / 60)).padStart(2, '0');
+      const s = String(abs % 60).padStart(2, '0');
+      return (sec < 0 ? '-' : '') + `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      const formatted = formatTime(remainingSeconds);
+      timerDisplay.textContent = formatted;
+      miniTimerBadge.textContent = formatted;
+
+      const colorClass = remainingSeconds <= 0 ? 'text-coral' : remainingSeconds <= 90 ? 'text-amber' : 'text-emerald';
+      timerDisplay.className = `font-mono text-sm font-extrabold ${colorClass}`;
+      miniTimerBadge.className = `font-mono text-[11px] font-bold ${colorClass}`;
+    }
+
+    timerToggleBtn.addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerToggleBtn.textContent = 'Resume';
+        timerToggleBtn.className = 'px-2.5 py-0.5 rounded-md bg-sapphire text-white text-xs font-extrabold hover:opacity-90 transition';
+      } else {
+        timerInterval = setInterval(() => {
+          remainingSeconds--;
+          updateTimerUI();
+        }, 1000);
+        timerToggleBtn.textContent = 'Pause';
+        timerToggleBtn.className = 'px-2.5 py-0.5 rounded-md bg-amber text-slate-950 text-xs font-extrabold hover:opacity-90 transition';
+      }
+    });
+
+    timerResetBtn.addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      remainingSeconds = 7 * 60;
+      updateTimerUI();
+      timerToggleBtn.textContent = 'Start';
+      timerToggleBtn.className = 'px-2.5 py-0.5 rounded-md bg-emerald text-slate-950 text-xs font-extrabold hover:opacity-90 transition';
+    });
+
+    // Initialize Slide 1
+    goToSlide(1);
+  </script>
+</body>
+</html>
